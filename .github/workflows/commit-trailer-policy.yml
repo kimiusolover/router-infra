@@ -1,3 +1,4 @@
+name: commit-trailer-policy
 name: commit trailer policy
 
 on:
@@ -13,12 +14,17 @@ jobs:
     name: commit-trailer-policy
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the protected base revision
+        uses: actions/checkout@v6
       - uses: actions/checkout@v6
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
 
+      # Keep the verifier immutable: this is the routerctl commit that introduced
+      # repository profiles and is not a mutable branch or tag.
+      - name: Check out the pinned routerctl verifier
       - name: Checkout pinned routerctl verifier
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         uses: actions/checkout@v6
@@ -60,6 +66,11 @@ jobs:
           test -n "$commits" || { echo "No pull request commits to verify."; exit 0; }
           while IFS= read -r commit; do
             echo "Verifying $commit"
+            (
+              cd routerctl
+              go run ./cmd/routerctl verify commit --repo .. --profile infrastructure "$commit"
+            )
+          done <<< "$commits"
             (cd routerctl && go run ./cmd/routerctl verify commit --repo .. --profile infrastructure "$commit")
           done <<< "$commits"
 
