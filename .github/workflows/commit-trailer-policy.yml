@@ -1,5 +1,4 @@
 name: commit-trailer-policy
-name: commit trailer policy
 
 on:
   pull_request_target:
@@ -15,9 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the protected base revision
-        uses: actions/checkout@v6
-      - uses: actions/checkout@v6
         if: github.event.pull_request.user.login != 'dependabot[bot]'
+        uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
@@ -25,11 +23,10 @@ jobs:
       # Keep the verifier immutable: this is the routerctl commit that introduced
       # repository profiles and is not a mutable branch or tag.
       - name: Check out the pinned routerctl verifier
-      - name: Checkout pinned routerctl verifier
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         uses: actions/checkout@v6
         with:
-          repository: kimiusolover/routerctl
+          repository: ${{ github.repository_owner }}/routerctl
           ref: c57256536a845511002423c0601f845c1724343d
           path: routerctl
           fetch-depth: 1
@@ -70,8 +67,6 @@ jobs:
               cd routerctl
               go run ./cmd/routerctl verify commit --repo .. --profile infrastructure "$commit"
             )
-          done <<< "$commits"
-            (cd routerctl && go run ./cmd/routerctl verify commit --repo .. --profile infrastructure "$commit")
           done <<< "$commits"
 
       - name: Skip commit trailer verification for Dependabot
