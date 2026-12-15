@@ -29,7 +29,7 @@ jobs:
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         uses: actions/checkout@v6
         with:
-          repository: kimiusolover/routerctl
+          repository: ${{ github.repository_owner }}/routerctl
           ref: c57256536a845511002423c0601f845c1724343d
           path: routerctl
           fetch-depth: 1
